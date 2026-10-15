@@ -22,7 +22,7 @@
         body { -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+<body class="bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white" onclick="unlockAudioOnce()">
 
     <!-- Top Modern Glass App Bar -->
     <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-100/60 px-4 py-3 flex items-center justify-between shadow-sm">
@@ -87,6 +87,7 @@
         let videosPerPage = 6;
         let ytPlayer = null;
         let currentQuality = 'default';
+        let hasSpokenGreeting = false;
 
         function parseCSV(text) {
             let lines = text.trim().split('\n');
@@ -144,8 +145,38 @@
             return (match && match[2].length === 11) ? match[2] : url;
         }
 
+        // Real Teacher Voice Assistant (Text-to-Speech)
+        function speakTeacherVoice(message) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop any overlapping speech
+                let utterance = new SpeechSynthesisUtterance(message);
+                utterance.rate = 0.95; // Natural teaching pace
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function triggerTimeGreeting() {
+            if (hasSpokenGreeting) return;
+            hasSpokenGreeting = true;
+
+            const hour = new Date().getHours();
+            let greeting = "Hello dear student! Good morning. Welcome to your Fine Arts class. Let us begin learning together today!";
+            if (hour >= 12 && hour < 17) {
+                greeting = "Hello dear student! Good afternoon. Welcome back to your Fine Arts class. Ready to explore?";
+            } else if (hour >= 17 && hour < 21) {
+                greeting = "Good evening student! Let us review our Fine Arts theory lessons and practice mock tests together.";
+            } else if (hour >= 21 || hour < 4) {
+                greeting = "Burning the midnight oil? Welcome to your late night study session. Let's make great progress!";
+            }
+            speakTeacherVoice(greeting);
+        }
+
+        function unlockAudioOnce() {
+            triggerTimeGreeting();
+        }
+
         async function loadData(forceRefresh = false) {
-            // 1. Instant check for cached data to display immediately (0ms load)
             let cachedData = localStorage.getItem(CACHE_KEY);
             if (cachedData && !forceRefresh) {
                 try {
@@ -153,7 +184,7 @@
                     if (globalData.length > 0) {
                         document.getElementById('loading-view').classList.add('hidden');
                         renderClassesView();
-                        // Fetch latest data silently in the background
+                        triggerTimeGreeting();
                         backgroundFetch();
                         return;
                     }
@@ -173,21 +204,21 @@
 
                 if(globalData.length === 0) throw new Error("No data parsed");
 
-                // Save to local storage for future instant loads
                 localStorage.setItem(CACHE_KEY, JSON.stringify(globalData));
 
                 document.getElementById('loading-view').classList.add('hidden');
                 renderClassesView();
+                triggerTimeGreeting();
             } catch (err) {
                 console.error("Fetch error:", err);
                 if (!cachedData) {
                     document.getElementById('loading-view').classList.add('hidden');
                     document.getElementById('error-view').classList.remove('hidden');
                 } else {
-                    // Fallback to cache if network fails
                     globalData = JSON.parse(cachedData);
                     document.getElementById('loading-view').classList.add('hidden');
                     renderClassesView();
+                    triggerTimeGreeting();
                 }
             }
         }
@@ -253,6 +284,7 @@
 
         function selectClass(cls) {
             selectedClass = cls;
+            speakTeacherVoice(`You selected ${cls}. Let's choose your learning module.`);
             renderClassHubView();
         }
 
@@ -296,6 +328,7 @@
         }
 
         function selectVideoLessonsHub() {
+            speakTeacherVoice("Opening video lessons list. Select any chapter to start watching.");
             videoLessonsList = globalData.filter(r => r['Class'] === selectedClass && r['Option A'] && r['Option A'].includes('http'));
             videoListPage = 0;
             renderVideoSerialListView();
@@ -375,6 +408,7 @@
 
         function playVideoLessonAtIndex(index) {
             currentVideoIndex = index;
+            speakTeacherVoice(`Playing lesson number ${index + 1}`);
             renderVideoPlayerView();
 
             let playerElement = document.getElementById('video-fullscreen-wrapper');
@@ -572,6 +606,7 @@
 
         function selectSet(rawSetKey) {
             selectedSet = rawSetKey;
+            speakTeacherVoice(`Set selected. Please enter your name to start the quiz.`);
             renderNameInputView();
         }
 
@@ -620,6 +655,8 @@
                 if(input) input.focus();
                 return;
             }
+
+            speakTeacherVoice(`Welcome ${studentName}. Let's begin our test! Question 1.`);
 
             let cleanNum = cleanSetNumber(selectedSet);
             let filtered = [];
@@ -695,7 +732,12 @@
                 </div>
 
                 <div class="bg-white/90 backdrop-blur-sm p-5 rounded-2xl border border-emerald-100/80 shadow-sm mb-4">
-                    <span class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">Question ${currentQuestionIndex + 1}</span>
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">Question ${currentQuestionIndex + 1}</span>
+                        <button onclick="speakTeacherVoice('${q.questionText.replace(/'/g, "\\'")}')" class="text-xs text-brand-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/50 flex items-center space-x-1">
+                            <span>🔊 Read Question</span>
+                        </button>
+                    </div>
                     <h3 class="font-semibold text-slate-900 text-base mt-1.5 leading-snug">${q.questionText}</h3>
                 </div>
 
@@ -742,6 +784,9 @@
             if (optKey === q.correctAnswer) {
                 currentStreak++;
                 if (currentStreak > maxStreakAchieved) maxStreakAchieved = currentStreak;
+                if (currentStreak >= 3) {
+                    speakTeacherVoice(`Fantastic! You are on a ${currentStreak} question streak!`);
+                }
             } else {
                 currentStreak = 0;
             }
@@ -752,6 +797,7 @@
         function nextQuestion() {
             if (currentQuestionIndex < currentQuestions.length - 1) {
                 currentQuestionIndex++;
+                speakTeacherVoice(`Question ${currentQuestionIndex + 1}`);
                 renderQuizView();
             } else {
                 showResults();
@@ -761,6 +807,7 @@
         function prevQuestion() {
             if (currentQuestionIndex > 0) {
                 currentQuestionIndex--;
+                speakTeacherVoice(`Question ${currentQuestionIndex + 1}`);
                 renderQuizView();
             }
         }
@@ -791,6 +838,8 @@
 
             let percentage = Math.round((score / total) * 100);
             let badgeText = percentage === 100 ? "Master Artist" : percentage >= 80 ? "Prodigy Painter" : percentage >= 50 ? "Rising Star" : "Sketching Potential";
+
+            speakTeacherVoice(`Great job completing the test, ${studentName}! You scored ${score} out of ${total}. Keep up the excellent work!`);
 
             let html = `
                 <div class="bg-white/90 backdrop-blur-sm p-6 rounded-3xl border border-emerald-100/80 shadow-sm text-center mb-6 relative">
