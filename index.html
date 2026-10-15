@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Fine Arts Theory - Video Lessons & Mock Test</title>
-    <!-- Google Fonts & Tailwind CSS -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,13 +19,7 @@
         }
     </script>
     <style>
-        body { -webkit-tap-highlight-color: transparent; }
-        @keyframes pulse-once {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        .animate-pulse-once { animation: pulse-once 0.3s ease-in-out; }
+        body { -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
@@ -43,7 +36,6 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <button id="voice-toggle" onclick="initAudio(); toggleTeacherVoice()" class="text-[11px] font-bold px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200/60" aria-label="Toggle teacher voice">🔊 Voice</button>
             <div id="header-action"></div>
         </div>
     </header>
@@ -61,7 +53,7 @@
             <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold shadow-inner">!</div>
             <h3 class="font-bold text-lg text-slate-800">Could not load content</h3>
             <p id="error-message" class="text-xs text-slate-500 mt-1 mb-6">Please verify your internet connection or Google Sheet source link.</p>
-            <button onclick="loadData()" class="bg-brand-600 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-md shadow-brand-500/25 active:scale-95 transition-transform">Retry Connection</button>
+            <button onclick="loadData(true)" class="bg-brand-600 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-md shadow-brand-500/25 active:scale-95 transition-transform">Retry Connection</button>
         </div>
 
         <!-- Dynamic Views Injected Here -->
@@ -76,6 +68,7 @@
     <!-- App Logic Scripts -->
     <script>
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRc5oTMfGfKrBdfZOqbWIvYbhuNa0DGIQ_6ocYoj60qLYotfp8qzmjLggU9mg3NieQX9reYPYO8f64i/pub?gid=0&single=true&output=csv";
+        const CACHE_KEY = "fine_arts_cached_global_data_v1";
 
         let globalData = [];
         let currentView = 'classes'; 
@@ -87,16 +80,7 @@
         let userAnswers = {};
         let currentStreak = 0;
         let maxStreakAchieved = 0;
-        let audioCtx = null;
 
-        // Automatic teacher voice / talkback state
-        let voiceEnabled = true;
-        let voiceReady = false;
-        let lastSpokenText = '';
-        let speechQueue = [];
-        let speechSpeaking = false;
-
-        // Video Lesson State variables
         let videoLessonsList = [];
         let currentVideoIndex = 0;
         let videoListPage = 0;
@@ -104,196 +88,19 @@
         let ytPlayer = null;
         let currentQuality = 'default';
 
-        function getTimeGreeting() {
-            const hour = new Date().getHours();
-            if (hour >= 5 && hour < 12) return 'Good morning';
-            if (hour >= 12 && hour < 17) return 'Good afternoon';
-            return 'Good evening';
-        }
-
-        function getTeacherScript(viewType, extraData = {}) {
-            const greeting = getTimeGreeting();
-            switch(viewType) {
-                case 'classes':
-                    return `${greeting}! I am Darpan Sir. Welcome to your Fine Arts Theory class. Please choose your class below to get started.`;
-                case 'classHub':
-                    return `You are in the ${selectedClass} section. Would you like to watch the video lessons or take a mock test?`;
-                case 'videoList':
-                    return `Let us learn step by step. Choose a video lesson from the list below.`;
-                case 'videoPlayer':
-                    return `Watch this video lesson carefully. You can switch to the next lesson whenever you are ready.`;
-                case 'sets':
-                    return `Ready to test yourself? Pick a test set and let us begin.`;
-                case 'nameInput':
-                    return `Please enter your full name before starting the mock test.`;
-                case 'quiz':
-                    const qNum = extraData.questionNumber || 1;
-                    if (qNum === 1) return `Question 1. ${extraData.questionText}. Option A: ${extraData.options.A}. Option B: ${extraData.options.B}. Option C: ${extraData.options.C}. Option D: ${extraData.options.D}.`;
-                    return `Question ${qNum}. ${extraData.questionText}.`;
-                case 'results':
-                    return `Test completed! You scored ${extraData.score} out of ${extraData.total}, which is ${extraData.percentage} percent. Great effort!`;
-                default:
-                    return `Welcome to Fine Arts Theory.`;
-            }
-        }
-
-        function initAudio() {
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-            } catch (e) {}
-            unlockTeacherVoice();
-        }
-
-        function getPreferredVoice() {
-            if (!('speechSynthesis' in window)) return null;
-            const voices = window.speechSynthesis.getVoices() || [];
-            return voices.find(v => /en-IN/i.test(v.lang)) ||
-                   voices.find(v => /en-GB/i.test(v.lang)) ||
-                   voices.find(v => /en-US/i.test(v.lang)) ||
-                   voices.find(v => /^en/i.test(v.lang)) || voices[0] || null;
-        }
-
-        function speakText(text, force = false) {
-            if (!voiceEnabled || !('speechSynthesis' in window) || !text) return;
-            const clean = String(text)
-                .replace(/<[^>]*>/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-            if (!clean) return;
-            if (!force && clean === lastSpokenText) return;
-            lastSpokenText = clean;
-
-            speechQueue = [clean];
-            if (!speechSpeaking) processSpeechQueue();
-        }
-
-        function processSpeechQueue() {
-            if (!voiceEnabled || !('speechSynthesis' in window) || speechQueue.length === 0) {
-                speechSpeaking = false;
-                return;
-            }
-            speechSpeaking = true;
-            const text = speechQueue.shift();
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-IN';
-            utterance.rate = 0.94; 
-            utterance.pitch = 1.02; 
-            utterance.volume = 1;
-            const voice = getPreferredVoice();
-            if (voice) utterance.voice = voice;
-            utterance.onend = () => { speechSpeaking = false; processSpeechQueue(); };
-            utterance.onerror = () => { speechSpeaking = false; processSpeechQueue(); };
-            window.speechSynthesis.speak(utterance);
-            voiceReady = true;
-        }
-
-        function unlockTeacherVoice() {
-            if (!('speechSynthesis' in window)) return;
-            try {
-                window.speechSynthesis.getVoices();
-                const u = new SpeechSynthesisUtterance('');
-                u.volume = 0;
-                u.rate = 10;
-                window.speechSynthesis.speak(u);
-                voiceReady = true;
-            } catch (e) {}
-        }
-
-        function triggerPageVoice() {
-            if (!voiceEnabled) return;
-            let script = '';
-            if (currentView === 'classes') {
-                script = getTeacherScript('classes');
-            } else if (currentView === 'classHub') {
-                script = getTeacherScript('classHub');
-            } else if (currentView === 'videoSerialList') {
-                script = getTeacherScript('videoList');
-            } else if (currentView === 'videoPlayer') {
-                script = getTeacherScript('videoPlayer');
-            } else if (currentView === 'sets') {
-                script = getTeacherScript('sets');
-            } else if (currentView === 'nameInput') {
-                script = getTeacherScript('nameInput');
-            } else if (currentView === 'quiz') {
-                let q = currentQuestions[currentQuestionIndex];
-                if (q) {
-                    script = getTeacherScript('quiz', {
-                        questionNumber: currentQuestionIndex + 1,
-                        questionText: q.questionText,
-                        options: q.options
-                    });
-                }
-            } else if (currentView === 'results') {
-                let total = currentQuestions.length;
-                let score = 0;
-                currentQuestions.forEach((q, idx) => { if (userAnswers[idx] === q.correctAnswer) score++; });
-                let percentage = Math.round((score / total) * 100);
-                script = getTeacherScript('results', { score, total, percentage });
-            }
-            if (script) {
-                speakText(script, true);
-            }
-        }
-
-        let teacherVoiceObserver = null;
-        function startTeacherVoiceObserver() {
-            if (teacherVoiceObserver) return;
-            const container = document.getElementById('view-container');
-            if (!container || !('MutationObserver' in window)) return;
-            teacherVoiceObserver = new MutationObserver(() => {
-                clearTimeout(window.__teacherVoiceTimer);
-                window.__teacherVoiceTimer = setTimeout(() => {
-                    triggerPageVoice();
-                }, 200);
-            });
-            teacherVoiceObserver.observe(container, { childList: true, subtree: true });
-        }
-
-        function toggleTeacherVoice() {
-            voiceEnabled = !voiceEnabled;
-            if (!voiceEnabled) {
-                speechQueue = [];
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                updateVoiceButton();
-                return;
-            }
-            updateVoiceButton();
-            triggerPageVoice();
-        }
-
-        function updateVoiceButton() {
-            const button = document.getElementById('voice-toggle');
-            if (!button) return;
-            button.innerHTML = voiceEnabled ? '🔊 Voice' : '🔇 Voice';
-            button.className = voiceEnabled
-                ? 'text-[11px] font-bold px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200/60'
-                : 'text-[11px] font-bold px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl border border-slate-200';
-        }
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = function() {
-                getPreferredVoice();
-            };
-        }
-
         function parseCSV(text) {
             let lines = text.trim().split('\n');
-            let result = [];
+            if (lines.length === 0) return [];
             let headers = parseCSVLine(lines[0]);
+            let result = new Array(lines.length - 1);
 
             for (let i = 1; i < lines.length; i++) {
-                let obj = {};
                 let currentline = parseCSVLine(lines[i]);
-                if (currentline.length === headers.length) {
-                    for (let j = 0; j < headers.length; j++) {
-                        obj[headers[j].trim()] = currentline[j].trim();
-                    }
-                    result.push(obj);
+                let obj = {};
+                for (let j = 0; j < headers.length; j++) {
+                    obj[headers[j].trim()] = currentline[j] ? currentline[j].trim() : '';
                 }
+                result[i - 1] = obj;
             }
             return result;
         }
@@ -337,15 +144,28 @@
             return (match && match[2].length === 11) ? match[2] : url;
         }
 
-        async function loadData() {
+        async function loadData(forceRefresh = false) {
+            // 1. Instant check for cached data to display immediately (0ms load)
+            let cachedData = localStorage.getItem(CACHE_KEY);
+            if (cachedData && !forceRefresh) {
+                try {
+                    globalData = JSON.parse(cachedData);
+                    if (globalData.length > 0) {
+                        document.getElementById('loading-view').classList.add('hidden');
+                        renderClassesView();
+                        // Fetch latest data silently in the background
+                        backgroundFetch();
+                        return;
+                    }
+                } catch(e) {}
+            }
+
             document.getElementById('loading-view').classList.remove('hidden');
             document.getElementById('error-view').classList.add('hidden');
             document.getElementById('view-container').innerHTML = '';
 
             try {
-                // Using a proxy wrapper to completely eliminate CORS fetch block issues
-                const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(SHEET_CSV_URL);
-                let response = await fetch(proxyUrl);
+                let response = await fetch(SHEET_CSV_URL);
                 if (!response.ok) throw new Error("Network response was not ok");
                 
                 let dataText = await response.text();
@@ -353,26 +173,39 @@
 
                 if(globalData.length === 0) throw new Error("No data parsed");
 
+                // Save to local storage for future instant loads
+                localStorage.setItem(CACHE_KEY, JSON.stringify(globalData));
+
                 document.getElementById('loading-view').classList.add('hidden');
                 renderClassesView();
             } catch (err) {
-                console.error("Fetch error, attempting fallback direct fetch:", err);
-                try {
-                    let fallbackResponse = await fetch(SHEET_CSV_URL);
-                    let fallbackText = await fallbackResponse.text();
-                    globalData = parseCSV(fallbackText);
-                    if(globalData.length === 0) throw new Error("Empty fallback data");
-                    document.getElementById('loading-view').classList.add('hidden');
-                    renderClassesView();
-                } catch (fallbackErr) {
-                    console.error(fallbackErr);
+                console.error("Fetch error:", err);
+                if (!cachedData) {
                     document.getElementById('loading-view').classList.add('hidden');
                     document.getElementById('error-view').classList.remove('hidden');
+                } else {
+                    // Fallback to cache if network fails
+                    globalData = JSON.parse(cachedData);
+                    document.getElementById('loading-view').classList.add('hidden');
+                    renderClassesView();
                 }
             }
         }
 
-        // View 1: Classes Grid Screen
+        async function backgroundFetch() {
+            try {
+                let response = await fetch(SHEET_CSV_URL);
+                if (response.ok) {
+                    let dataText = await response.text();
+                    let freshData = parseCSV(dataText);
+                    if (freshData.length > 0) {
+                        globalData = freshData;
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(globalData));
+                    }
+                }
+            } catch(e) {}
+        }
+
         function renderClassesView() {
             currentView = 'classes';
             document.getElementById('app-title').innerText = "Fine Arts Theory";
@@ -381,11 +214,10 @@
             document.getElementById('header-action').innerHTML = '';
 
             let classesMap = {};
-            globalData.forEach(row => {
-                let cls = row['Class'] || 'General';
-                if (!classesMap[cls]) classesMap[cls] = 0;
-                classesMap[cls]++;
-            });
+            for (let i = 0; i < globalData.length; i++) {
+                let cls = globalData[i]['Class'] || 'General';
+                classesMap[cls] = (classesMap[cls] || 0) + 1;
+            }
 
             const classThemes = [
                 { bg: 'bg-emerald-50', text: 'text-emerald-600', hoverBg: 'group-hover:bg-emerald-600', hoverBorder: 'hover:border-emerald-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>` },
@@ -406,7 +238,7 @@
             for (let cls in classesMap) {
                 let theme = classThemes[index % classThemes.length];
                 html += `
-                    <div onclick="initAudio(); selectClass('${cls}')" class="bg-white/90 backdrop-blur-sm aspect-square rounded-3xl border border-emerald-100/80 shadow-sm active:scale-95 transition-all flex flex-col items-center justify-center p-4 cursor-pointer group ${theme.hoverBorder} hover:shadow-md hover:bg-white">
+                    <div onclick="selectClass('${cls}')" class="bg-white/90 backdrop-blur-sm aspect-square rounded-3xl border border-emerald-100/80 shadow-sm active:scale-95 transition-all flex flex-col items-center justify-center p-4 cursor-pointer group ${theme.hoverBorder} hover:shadow-md hover:bg-white">
                         <div class="w-14 h-14 ${theme.bg} ${theme.text} rounded-2xl flex items-center justify-center font-bold mb-3 ${theme.hoverBg} group-hover:text-white transition-colors shadow-inner">
                             ${theme.icon}
                         </div>
@@ -424,7 +256,6 @@
             renderClassHubView();
         }
 
-        // View 1.5: Class Hub
         function renderClassHubView() {
             currentView = 'classHub';
             document.getElementById('app-title').innerText = selectedClass;
@@ -464,7 +295,6 @@
             document.getElementById('view-container').innerHTML = html;
         }
 
-        // --- VIDEO LESSONS VIEWS ---
         function selectVideoLessonsHub() {
             videoLessonsList = globalData.filter(r => r['Class'] === selectedClass && r['Option A'] && r['Option A'].includes('http'));
             videoListPage = 0;
@@ -548,14 +378,9 @@
             renderVideoPlayerView();
 
             let playerElement = document.getElementById('video-fullscreen-wrapper');
-            if (playerElement) {
-                if (playerElement.requestFullscreen) {
-                    playerElement.requestFullscreen().catch(() => {});
-                } else if (playerElement.webkitRequestFullscreen) {
-                    playerElement.webkitRequestFullscreen();
-                }
+            if (playerElement && playerElement.requestFullscreen) {
+                playerElement.requestFullscreen().catch(() => {});
             }
-
             if (screen.orientation && typeof screen.orientation.lock === 'function') {
                 screen.orientation.lock('landscape').catch(() => {});
             }
@@ -658,13 +483,9 @@
                     'showinfo': 0
                 },
                 events: {
-                    'onReady': function(event) {
-                        event.target.playVideo();
-                    },
+                    'onReady': function(event) { event.target.playVideo(); },
                     'onStateChange': function(event) {
-                        if (event.data === YT.PlayerState.PAUSED) {
-                            event.target.playVideo();
-                        }
+                        if (event.data === YT.PlayerState.PAUSED) event.target.playVideo();
                     }
                 }
             });
@@ -672,9 +493,7 @@
 
         function toggleQualityDropdown() {
             let dropdown = document.getElementById('quality-dropdown');
-            if(dropdown) {
-                dropdown.classList.toggle('hidden');
-            }
+            if(dropdown) dropdown.classList.toggle('hidden');
         }
 
         function setVideoQuality(qualityLevel) {
@@ -694,7 +513,6 @@
             }
         }
 
-        // --- MOCK TEST / QUIZ SETS VIEWS ---
         function renderSetsView() {
             currentView = 'sets';
             document.getElementById('app-title').innerText = `${selectedClass} - Mock Test`;
@@ -704,11 +522,16 @@
             `;
 
             let setsMap = {};
-            globalData.filter(r => r['Class'] === selectedClass && (!r['Option A'] || !r['Option A'].includes('http') || r['Questions'] && !r['Option A'])).forEach(row => {
-                let rawSet = row['Set No.'] || '1';
-                let cleanNum = cleanSetNumber(rawSet);
-                if (!setsMap[cleanNum]) setsMap[cleanNum] = rawSet; 
-            });
+            for (let i = 0; i < globalData.length; i++) {
+                let row = globalData[i];
+                let rClass = row['Class'] || 'General';
+                let isVideoRow = row['Option A'] && row['Option A'].includes('http');
+                if (rClass === selectedClass && (!isVideoRow || !row['Option A'])) {
+                    let rawSet = row['Set No.'] || '1';
+                    let cleanNum = cleanSetNumber(rawSet);
+                    if (!setsMap[cleanNum]) setsMap[cleanNum] = rawSet;
+                }
+            }
 
             const setThemes = [
                 { bg: 'bg-emerald-50', text: 'text-emerald-600', hoverBg: 'group-hover:bg-emerald-600', hoverBorder: 'hover:border-emerald-300', subText: 'text-emerald-600' },
@@ -785,11 +608,10 @@
             setTimeout(() => {
                 let input = document.getElementById('student-name-input');
                 if(input && !studentName) input.focus();
-            }, 100);
+            }, 50);
         }
 
         function startQuiz() {
-            initAudio();
             let input = document.getElementById('student-name-input');
             studentName = input ? input.value.trim().toUpperCase() : "";
 
@@ -800,12 +622,16 @@
             }
 
             let cleanNum = cleanSetNumber(selectedSet);
-            let filtered = globalData.filter(r => {
+            let filtered = [];
+            for (let i = 0; i < globalData.length; i++) {
+                let r = globalData[i];
                 let rClass = r['Class'] || 'General';
                 let rSet = cleanSetNumber(r['Set No.'] || '1');
                 let isVideoRow = r['Option A'] && r['Option A'].includes('http');
-                return rClass === selectedClass && rSet === cleanNum && !isVideoRow;
-            });
+                if (rClass === selectedClass && rSet === cleanNum && !isVideoRow) {
+                    filtered.push(r);
+                }
+            }
 
             let shuffledQuestions = shuffleArray([...filtered]);
             currentQuestions = shuffledQuestions.map(q => {
@@ -825,9 +651,7 @@
                 optionsList.forEach((opt, idx) => {
                     let newKey = assignedKeys[idx];
                     randomizedOptions[newKey] = opt.text;
-                    if (opt.originalKey === q['Correct Answer']) {
-                        newCorrectKey = newKey;
-                    }
+                    if (opt.originalKey === q['Correct Answer']) newCorrectKey = newKey;
                 });
 
                 return {
@@ -861,7 +685,7 @@
                 <div class="mb-3 text-xs text-slate-500 flex justify-between items-center px-1">
                     <span>Mock Test</span>
                     <div class="flex items-center space-x-2">
-                        ${currentStreak > 1 ? `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px] animate-pulse-once">Streak: ${currentStreak}</span>` : ''}
+                        ${currentStreak > 1 ? `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Streak: ${currentStreak}</span>` : ''}
                         <span class="font-semibold text-brand-600">${selectedClass}</span>
                     </div>
                 </div>
@@ -913,19 +737,13 @@
             let q = currentQuestions[currentQuestionIndex];
             userAnswers[currentQuestionIndex] = optKey;
 
-            if (navigator.vibrate) {
-                navigator.vibrate(40);
-            }
+            if (navigator.vibrate) navigator.vibrate(30);
 
             if (optKey === q.correctAnswer) {
                 currentStreak++;
-                if (currentStreak > maxStreakAchieved) {
-                    maxStreakAchieved = currentStreak;
-                }
-                speakText("Your answer is correct! Great!", true);
+                if (currentStreak > maxStreakAchieved) maxStreakAchieved = currentStreak;
             } else {
                 currentStreak = 0;
-                speakText("Wrong answer.", true);
             }
 
             renderQuizView();
@@ -958,11 +776,9 @@
             let total = currentQuestions.length;
             let score = 0;
 
-            currentQuestions.forEach((q, idx) => {
-                if (userAnswers[idx] === q.correctAnswer) {
-                    score++;
-                }
-            });
+            for (let idx = 0; idx < currentQuestions.length; idx++) {
+                if (userAnswers[idx] === currentQuestions[idx].correctAnswer) score++;
+            }
 
             let cleanNum = cleanSetNumber(selectedSet);
             let storageKey = `highScore_${selectedClass}_Set_${cleanNum}`;
@@ -974,11 +790,7 @@
             }
 
             let percentage = Math.round((score / total) * 100);
-            let badgeText = "Gallery Prodigy";
-            if (percentage === 100) badgeText = "Master Artist";
-            else if (percentage >= 80) badgeText = "Prodigy Painter";
-            else if (percentage >= 50) badgeText = "Rising Star";
-            else badgeText = "Sketching Potential";
+            let badgeText = percentage === 100 ? "Master Artist" : percentage >= 80 ? "Prodigy Painter" : percentage >= 50 ? "Rising Star" : "Sketching Potential";
 
             let html = `
                 <div class="bg-white/90 backdrop-blur-sm p-6 rounded-3xl border border-emerald-100/80 shadow-sm text-center mb-6 relative">
@@ -1004,12 +816,11 @@
             `;
 
             let incorrectQuestions = [];
-            currentQuestions.forEach((q, idx) => {
-                let userAns = userAnswers[idx];
-                if (userAns !== q.correctAnswer) {
-                    incorrectQuestions.push({ q, idx, userAns });
+            for (let idx = 0; idx < currentQuestions.length; idx++) {
+                if (userAnswers[idx] !== currentQuestions[idx].correctAnswer) {
+                    incorrectQuestions.push({ q: currentQuestions[idx], idx, userAns: userAnswers[idx] });
                 }
-            });
+            }
 
             if (incorrectQuestions.length > 0) {
                 html += `
@@ -1069,22 +880,8 @@
         }
 
         window.onload = function() {
-            startTeacherVoiceObserver();
             loadData();
-            setTimeout(() => {
-                speakText(getTeacherScript('classes'));
-            }, 700);
         };
-
-        document.addEventListener('click', function() {
-            if (!voiceReady) {
-                unlockTeacherVoice();
-                setTimeout(() => {
-                    triggerPageVoice();
-                }, 120);
-            }
-        }, { passive: true });
-
     </script>
 </body>
 </html>
