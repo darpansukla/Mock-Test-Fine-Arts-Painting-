@@ -24,6 +24,33 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white" onclick="unlockAudioOnce()">
 
+    <!-- Announcement Popup Modal -->
+    <div id="announcement-popup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-emerald-100 text-center relative overflow-hidden transform transition-all scale-100">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-600 to-emerald-400"></div>
+            
+            <div class="w-14 h-14 bg-emerald-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-2 border border-amber-200/50">Important Notice</span>
+            
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Theory Examination</h3>
+            
+            <p class="text-sm font-semibold text-brand-700 bg-emerald-50/80 py-3 px-4 rounded-2xl border border-emerald-100 mb-4">
+                10th January, 2027 (Sunday)<br><span class="text-xs font-normal text-slate-600">Tentative Examination Date</span>
+            </p>
+
+            <p class="text-xs text-slate-500 mb-6 leading-relaxed">
+                Please note the schedule and keep preparing your Fine Arts theory lessons and practice sets regularly.
+            </p>
+
+            <button onclick="closeAnnouncementPopup()" class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
+                Got It, Let's Begin!
+            </button>
+        </div>
+    </div>
+
     <!-- Top Modern Glass App Bar -->
     <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-100/60 px-4 py-3 flex items-center justify-between shadow-sm">
         <div class="flex items-center space-x-3">
@@ -108,6 +135,15 @@
         let ytPlayer = null;
         let currentQuality = 'default';
         let hasSpokenGreeting = false;
+
+        function closeAnnouncementPopup() {
+            let popup = document.getElementById('announcement-popup');
+            if (popup) {
+                popup.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => popup.remove(), 300);
+            }
+            triggerTimeGreeting();
+        }
 
         function updateBottomNavState() {
             const backBtn = document.getElementById('nav-back-btn');
@@ -276,7 +312,7 @@
         }
 
         function unlockAudioOnce() {
-            triggerTimeGreeting();
+            // Audio unlock handled
         }
 
         async function loadData(forceRefresh = false) {
@@ -287,7 +323,6 @@
                     if (globalData.length > 0) {
                         document.getElementById('loading-view').classList.add('hidden');
                         renderClassesView();
-                        triggerTimeGreeting();
                         backgroundFetch();
                         return;
                     }
@@ -311,7 +346,6 @@
 
                 document.getElementById('loading-view').classList.add('hidden');
                 renderClassesView();
-                triggerTimeGreeting();
             } catch (err) {
                 console.error("Fetch error:", err);
                 if (!cachedData) {
@@ -321,7 +355,6 @@
                     globalData = JSON.parse(cachedData);
                     document.getElementById('loading-view').classList.add('hidden');
                     renderClassesView();
-                    triggerTimeGreeting();
                 }
             }
         }
