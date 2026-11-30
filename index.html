@@ -6,60 +6,157 @@
     <title>Fine Arts Theory - Video Lessons & Mock Test</title>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    fontFamily: { 
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    },
                     colors: {
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 250: '#6ee7b7', 500: '#10b981', 600: '#059669', 700: '#047857' }
+                        brand: { 
+                            50: '#eef2ff', 
+                            100: '#e0e7ff', 
+                            200: '#c7d2fe',
+                            500: '#6366f1', 
+                            600: '#4f46e5', 
+                            700: '#4338ca' 
+                        },
+                        urgent: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c'
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-urgent': 'pulseUrgent 2s infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'shake-subtle': 'shakeSubtle 0.6s ease-in-out'
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.85) translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        pulseUrgent: {
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(225, 29, 72, 0.45)' },
+                            '50%': { boxShadow: '0 0 0 12px rgba(225, 29, 72, 0)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' }
+                        },
+                        shakeSubtle: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '20%, 60%': { transform: 'translateX(-4px)' },
+                            '40%, 80%': { transform: 'translateX(4px)' }
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        body { -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { 
+            -webkit-tap-highlight-color: transparent; 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.06) 0px, transparent 50%);
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+        .stagger-1 { animation-delay: 0.05s; }
+        .stagger-2 { animation-delay: 0.1s; }
+        .stagger-3 { animation-delay: 0.15s; }
+        .stagger-4 { animation-delay: 0.2s; }
+        .stagger-5 { animation-delay: 0.25s; }
+        .stagger-6 { animation-delay: 0.3s; }
+        
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.15);
+        }
+        .card-hover:active {
+            transform: scale(0.97);
+        }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white" onclick="unlockAudioOnce()">
+<body class="text-slate-800 min-h-screen flex flex-col justify-between selection:bg-brand-600 selection:text-white" onclick="unlockAudioOnce()">
 
-    <!-- Announcement Popup Modal -->
-    <div id="announcement-popup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-emerald-100 text-center relative overflow-hidden transform transition-all scale-100">
-            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-600 to-emerald-400"></div>
+    <!-- High-Impact Urgent Announcement Popup Modal -->
+    <div id="announcement-popup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-[2rem] max-w-sm w-full p-6 shadow-2xl border-2 border-rose-500/30 text-center relative overflow-hidden animate-pop-in">
+            <!-- Top Red Alert Stripe -->
+            <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-rose-600 via-red-500 to-amber-500"></div>
             
-            <div class="w-14 h-14 bg-emerald-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <!-- Animated Urgent Icon -->
+            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner border border-rose-200 animate-pulse-urgent">
+                <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
             </div>
 
-            <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-2 border border-amber-200/50">Important Notice</span>
+            <!-- Urgent Pill Badge -->
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest bg-rose-600 text-white px-3.5 py-1 rounded-full mb-2.5 shadow-md shadow-rose-500/30">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                Urgent Exam Alert
+            </span>
             
-            <h3 class="text-lg font-bold text-slate-900 mb-2">Theory Examination</h3>
+            <!-- Red Bold Trigger Headline -->
+            <h3 class="text-xl font-black text-red-600 uppercase tracking-tight mb-2 leading-tight animate-shake-subtle">
+                THEORY EXAMINATION DATE ANNOUNCED!
+            </h3>
             
-            <p class="text-sm font-semibold text-brand-700 bg-emerald-50/80 py-3 px-4 rounded-2xl border border-emerald-100 mb-4">
-                10th January, 2027 (Sunday)<br><span class="text-xs font-normal text-slate-600">Tentative Examination Date</span>
+            <!-- Highlighted Date Box -->
+            <div class="bg-rose-50/90 py-3.5 px-4 rounded-2xl border-2 border-rose-200 mb-4 shadow-inner">
+                <p class="text-base font-black text-red-700 tracking-tight">
+                    10th JANUARY, 2027 (SUNDAY)
+                </p>
+                <span class="text-[11px] font-extrabold text-rose-600 uppercase tracking-wider block mt-0.5">
+                    Tentative Final Exam Schedule
+                </span>
+            </div>
+
+            <!-- Red Bold Trigger Callout Message -->
+            <p class="text-xs font-extrabold text-red-600 mb-6 leading-relaxed bg-red-50/60 p-3 rounded-xl border border-red-100">
+                TIME IS TICKING! Complete all Fine Arts Video Lessons and score 100% in Mock Tests before exam day. Do not delay your preparation!
             </p>
 
-            <p class="text-xs text-slate-500 mb-6 leading-relaxed">
-                Please note the schedule and keep preparing your Fine Arts theory lessons and practice sets regularly.
-            </p>
-
-            <button onclick="closeAnnouncementPopup()" class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
-                Got It, Let's Begin!
+            <!-- Action CTA -->
+            <button onclick="closeAnnouncementPopup()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold py-4 rounded-2xl text-sm uppercase tracking-wider shadow-xl shadow-rose-600/30 active:scale-[0.97] transition-all flex items-center justify-center gap-2">
+                <span>I'm Ready — Start Studying Now</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
             </button>
         </div>
     </div>
 
     <!-- Top Modern Glass App Bar -->
-    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-100/60 px-4 py-3 flex items-center justify-between shadow-sm">
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 px-4 py-3 flex items-center justify-between shadow-xs">
         <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 bg-gradient-to-tr from-brand-600 to-brand-500 rounded-2xl flex items-center justify-center text-white font-bold shadow-md shadow-brand-500/25">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <div class="w-10 h-10 bg-gradient-to-tr from-brand-700 via-brand-600 to-violet-500 rounded-2xl flex items-center justify-center text-white font-bold shadow-md shadow-brand-500/25">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             </div>
             <div>
-                <h1 id="app-title" class="font-bold text-sm tracking-tight text-slate-900 leading-tight">Fine Arts Theory</h1>
-                <p id="app-subtitle" class="text-[10px] font-semibold text-brand-600 tracking-wide uppercase">Video Lessons & Mock Test</p>
+                <h1 id="app-title" class="font-extrabold text-sm tracking-tight text-slate-900 leading-tight">Fine Arts Theory</h1>
+                <p id="app-subtitle" class="text-[10px] font-bold text-brand-600 tracking-wider uppercase">Video Lessons & Mock Test</p>
             </div>
         </div>
         <div class="flex items-center gap-2">
@@ -68,48 +165,48 @@
     </header>
 
     <!-- Main Dynamic Container -->
-    <main id="app-main" class="flex-1 max-w-md w-full mx-auto p-4 pb-20">
+    <main id="app-main" class="flex-1 max-w-md w-full mx-auto p-4 pb-24">
         <!-- Loading State -->
         <div id="loading-view" class="flex flex-col items-center justify-center py-24 space-y-4">
-            <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin shadow-sm"></div>
-            <p class="text-xs font-semibold text-slate-500 tracking-wide animate-pulse">Loading Application...</p>
+            <div class="w-11 h-11 border-4 border-brand-600 border-t-transparent rounded-full animate-spin shadow-sm"></div>
+            <p class="text-xs font-bold text-slate-500 tracking-wide animate-pulse">Preparing Fine Arts Studio...</p>
         </div>
         
         <!-- Error State -->
-        <div id="error-view" class="hidden flex flex-col items-center justify-center py-20 text-center px-6">
-            <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold shadow-inner">!</div>
-            <h3 class="font-bold text-lg text-slate-800">Could not load content</h3>
-            <p id="error-message" class="text-xs text-slate-500 mt-1 mb-6">Please verify your internet connection or Google Sheet source link.</p>
-            <button onclick="loadData(true)" class="bg-brand-600 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-md shadow-brand-500/25 active:scale-95 transition-transform">Retry Connection</button>
+        <div id="error-view" class="hidden flex flex-col items-center justify-center py-20 text-center px-6 animate-slide-up">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mb-4 font-black shadow-inner">!</div>
+            <h3 class="font-extrabold text-lg text-slate-800">Connection Interrupted</h3>
+            <p id="error-message" class="text-xs text-slate-500 mt-1 mb-6">Please check your internet connection and try again.</p>
+            <button onclick="loadData(true)" class="bg-brand-600 text-white font-bold px-6 py-3 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-95 transition-transform">Retry Connection</button>
         </div>
 
         <!-- Dynamic Views Injected Here -->
         <div id="view-container"></div>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-t border-emerald-100/80 px-4 py-2 shadow-lg">
+    <!-- Bottom Floating Glass Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 px-4 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
         <div class="max-w-md mx-auto flex items-center justify-around">
-            <button id="nav-back-btn" onclick="handleBottomBackward()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-600 hover:bg-emerald-50/60 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                <span class="text-[10px] font-bold mt-0.5">Backward</span>
+            <button id="nav-back-btn" onclick="handleBottomBackward()" class="flex flex-col items-center justify-center px-5 py-1.5 rounded-2xl text-slate-600 hover:text-brand-600 hover:bg-brand-50/70 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path></svg>
+                <span class="text-[10px] font-bold mt-0.5">Back</span>
             </button>
 
-            <button id="nav-home-btn" onclick="renderClassesView()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-brand-600 bg-emerald-50/80 hover:bg-emerald-100/70 active:scale-95 transition-all">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                <span class="text-[10px] font-bold mt-0.5">Home</span>
+            <button id="nav-home-btn" onclick="renderClassesView()" class="flex flex-col items-center justify-center px-6 py-1.5 rounded-2xl text-brand-600 bg-brand-50 hover:bg-brand-100/80 active:scale-95 transition-all shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="text-[10px] font-extrabold mt-0.5">Home</span>
             </button>
 
-            <button id="nav-forward-btn" onclick="handleBottomForward()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-600 hover:bg-emerald-50/60 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span class="text-[10px] font-bold mt-0.5">Forward</span>
+            <button id="nav-forward-btn" onclick="handleBottomForward()" class="flex flex-col items-center justify-center px-5 py-1.5 rounded-2xl text-slate-600 hover:text-brand-600 hover:bg-brand-50/70 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path></svg>
+                <span class="text-[10px] font-bold mt-0.5">Next</span>
             </button>
         </div>
     </nav>
 
     <!-- Footer -->
-    <footer class="py-4 pb-20 text-center border-t border-emerald-100/40 bg-white/60 backdrop-blur-sm text-xs text-slate-400">
-        Designed & Developed by <span class="font-semibold text-slate-600">Darpan Sukla</span>
+    <footer class="py-4 pb-24 text-center border-t border-slate-200/50 bg-white/50 text-xs text-slate-400">
+        Designed & Developed by <span class="font-bold text-slate-600">Darpan Sukla</span>
     </footer>
 
     <!-- App Logic Scripts -->
@@ -139,7 +236,7 @@
         function closeAnnouncementPopup() {
             let popup = document.getElementById('announcement-popup');
             if (popup) {
-                popup.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                popup.classList.add('opacity-0');
                 setTimeout(() => popup.remove(), 300);
             }
             triggerTimeGreeting();
@@ -284,12 +381,11 @@
             return (match && match[2].length === 11) ? match[2] : url;
         }
 
-        // Real Teacher Voice Assistant (Text-to-Speech)
         function speakTeacherVoice(message) {
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); // Stop any overlapping speech
+                window.speechSynthesis.cancel();
                 let utterance = new SpeechSynthesisUtterance(message);
-                utterance.rate = 0.95; // Natural teaching pace
+                utterance.rate = 0.95;
                 utterance.pitch = 1.0;
                 window.speechSynthesis.speak(utterance);
             }
@@ -311,9 +407,7 @@
             speakTeacherVoice(greeting);
         }
 
-        function unlockAudioOnce() {
-            // Audio unlock handled
-        }
+        function unlockAudioOnce() {}
 
         async function loadData(forceRefresh = false) {
             let cachedData = localStorage.getItem(CACHE_KEY);
@@ -378,7 +472,12 @@
             document.getElementById('app-title').innerText = "Fine Arts Theory";
             document.getElementById('app-subtitle').innerText = "Video Lessons & Mock Test";
             document.getElementById('app-subtitle').classList.remove('hidden');
-            document.getElementById('header-action').innerHTML = '';
+            document.getElementById('header-action').innerHTML = `
+                <button onclick="showExamReminderAgain()" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-200 active:scale-95 transition-transform flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span>
+                    Exam Date
+                </button>
+            `;
 
             let classesMap = {};
             for (let i = 0; i < globalData.length; i++) {
@@ -387,16 +486,17 @@
             }
 
             const classThemes = [
-                { bg: 'bg-emerald-50', text: 'text-emerald-600', hoverBg: 'group-hover:bg-emerald-600', hoverBorder: 'hover:border-emerald-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>` },
-                { bg: 'bg-teal-50', text: 'text-teal-600', hoverBg: 'group-hover:bg-teal-600', hoverBorder: 'hover:border-teal-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>` },
-                { bg: 'bg-cyan-50', text: 'text-cyan-600', hoverBg: 'group-hover:bg-cyan-600', hoverBorder: 'hover:border-cyan-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>` },
-                { bg: 'bg-emerald-50', text: 'text-emerald-700', hoverBg: 'group-hover:bg-emerald-600', hoverBorder: 'hover:border-emerald-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>` }
+                { bg: 'bg-indigo-50', text: 'text-indigo-600', hoverBg: 'group-hover:bg-indigo-600', hoverBorder: 'hover:border-indigo-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>` },
+                { bg: 'bg-violet-50', text: 'text-violet-600', hoverBg: 'group-hover:bg-violet-600', hoverBorder: 'hover:border-violet-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>` },
+                { bg: 'bg-fuchsia-50', text: 'text-fuchsia-600', hoverBg: 'group-hover:bg-fuchsia-600', hoverBorder: 'hover:border-fuchsia-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>` },
+                { bg: 'bg-blue-50', text: 'text-blue-600', hoverBg: 'group-hover:bg-blue-600', hoverBorder: 'hover:border-blue-300', icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>` }
             ];
 
             let html = `
-                <div class="mb-5 text-center">
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Select Class</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Choose your target academic standard</p>
+                <div class="mb-5 text-center animate-slide-up">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-brand-600 bg-brand-50 px-3 py-1 rounded-full mb-1.5 border border-brand-100">Academic Portal</span>
+                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Select Your Class</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Choose your academic standard to begin</p>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
             `;
@@ -404,12 +504,14 @@
             let index = 0;
             for (let cls in classesMap) {
                 let theme = classThemes[index % classThemes.length];
+                let stagger = `stagger-${(index % 6) + 1}`;
                 html += `
-                    <div onclick="selectClass('${cls}')" class="bg-white/90 backdrop-blur-sm aspect-square rounded-3xl border border-emerald-100/80 shadow-sm active:scale-95 transition-all flex flex-col items-center justify-center p-4 cursor-pointer group ${theme.hoverBorder} hover:shadow-md hover:bg-white">
-                        <div class="w-14 h-14 ${theme.bg} ${theme.text} rounded-2xl flex items-center justify-center font-bold mb-3 ${theme.hoverBg} group-hover:text-white transition-colors shadow-inner">
+                    <div onclick="selectClass('${cls}')" class="opacity-0 animate-slide-up ${stagger} bg-white/95 backdrop-blur-sm aspect-square rounded-3xl border border-slate-200/80 shadow-xs card-hover flex flex-col items-center justify-center p-4 cursor-pointer group ${theme.hoverBorder}">
+                        <div class="w-14 h-14 ${theme.bg} ${theme.text} rounded-2xl flex items-center justify-center font-bold mb-3 ${theme.hoverBg} group-hover:text-white transition-all duration-300 shadow-inner group-hover:scale-110">
                             ${theme.icon}
                         </div>
-                        <h3 class="font-bold text-slate-800 text-sm text-center tracking-tight">${cls}</h3>
+                        <h3 class="font-extrabold text-slate-800 text-sm text-center tracking-tight">${cls}</h3>
+                        <span class="text-[10px] font-semibold text-slate-400 mt-0.5 group-hover:text-brand-600 transition-colors">Tap to open</span>
                     </div>
                 `;
                 index++;
@@ -417,6 +519,38 @@
             html += `</div>`;
             document.getElementById('view-container').innerHTML = html;
             updateBottomNavState();
+        }
+
+        function showExamReminderAgain() {
+            if (document.getElementById('announcement-popup')) return;
+            const modalHtml = `
+                <div id="announcement-popup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 transition-opacity duration-300">
+                    <div class="bg-white rounded-[2rem] max-w-sm w-full p-6 shadow-2xl border-2 border-rose-500/30 text-center relative overflow-hidden animate-pop-in">
+                        <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-rose-600 via-red-500 to-amber-500"></div>
+                        <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner border border-rose-200 animate-pulse-urgent">
+                            <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest bg-rose-600 text-white px-3.5 py-1 rounded-full mb-2.5 shadow-md shadow-rose-500/30">
+                            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                            Urgent Exam Alert
+                        </span>
+                        <h3 class="text-xl font-black text-red-600 uppercase tracking-tight mb-2 leading-tight animate-shake-subtle">
+                            THEORY EXAMINATION DATE ANNOUNCED!
+                        </h3>
+                        <div class="bg-rose-50/90 py-3.5 px-4 rounded-2xl border-2 border-rose-200 mb-4 shadow-inner">
+                            <p class="text-base font-black text-red-700 tracking-tight">10th JANUARY, 2027 (SUNDAY)</p>
+                            <span class="text-[11px] font-extrabold text-rose-600 uppercase tracking-wider block mt-0.5">Tentative Final Exam Schedule</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-red-600 mb-6 leading-relaxed bg-red-50/60 p-3 rounded-xl border border-red-100">
+                            TIME IS TICKING! Complete all Fine Arts Video Lessons and score 100% in Mock Tests before exam day. Do not delay your preparation!
+                        </p>
+                        <button onclick="closeAnnouncementPopup()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold py-4 rounded-2xl text-sm uppercase tracking-wider shadow-xl shadow-rose-600/30 active:scale-[0.97] transition-all">
+                            Got It, Let's Focus!
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
         }
 
         function selectClass(cls) {
@@ -430,34 +564,36 @@
             document.getElementById('app-title').innerText = selectedClass;
             document.getElementById('app-subtitle').innerText = "Choose Learning Module";
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderClassesView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl active:scale-95 transition-transform border border-emerald-200/50">Back</button>
+                <button onclick="renderClassesView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl active:scale-95 transition-transform border border-slate-200/80">Back</button>
             `;
 
             let html = `
-                <div class="mb-6 text-center">
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Select Section</h2>
+                <div class="mb-6 text-center animate-slide-up">
+                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Select Section</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Explore video lectures or practice chapter tests</p>
                 </div>
 
                 <div class="space-y-4">
-                    <div onclick="selectVideoLessonsHub()" class="bg-white/90 backdrop-blur-sm p-5 rounded-3xl border border-emerald-100/80 shadow-sm active:scale-[0.98] transition-all flex items-center space-x-4 cursor-pointer group hover:border-brand-300 hover:shadow-md hover:bg-white">
-                        <div class="w-14 h-14 bg-emerald-50 text-brand-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-brand-600 group-hover:text-white transition-colors flex-shrink-0 shadow-inner">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div onclick="selectVideoLessonsHub()" class="opacity-0 animate-slide-up stagger-1 bg-white/95 backdrop-blur-sm p-5 rounded-3xl border border-slate-200/80 shadow-xs card-hover flex items-center space-x-4 cursor-pointer group hover:border-brand-300">
+                        <div class="w-14 h-14 bg-indigo-50 text-brand-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-brand-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-inner group-hover:scale-105">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base">Video Lessons</h3>
+                        <div class="flex-1">
+                            <h3 class="font-extrabold text-slate-900 text-base">Video Lessons</h3>
                             <p class="text-xs text-slate-500 mt-0.5">Browse ordered chapters & video lectures</p>
                         </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                     </div>
 
-                    <div onclick="renderSetsView()" class="bg-white/90 backdrop-blur-sm p-5 rounded-3xl border border-emerald-100/80 shadow-sm active:scale-[0.98] transition-all flex items-center space-x-4 cursor-pointer group hover:border-brand-300 hover:shadow-md hover:bg-white">
-                        <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-teal-600 group-hover:text-white transition-colors flex-shrink-0 shadow-inner">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    <div onclick="renderSetsView()" class="opacity-0 animate-slide-up stagger-2 bg-white/95 backdrop-blur-sm p-5 rounded-3xl border border-slate-200/80 shadow-xs card-hover flex items-center space-x-4 cursor-pointer group hover:border-violet-300">
+                        <div class="w-14 h-14 bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-inner group-hover:scale-105">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                         </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base">Mock Test</h3>
+                        <div class="flex-1">
+                            <h3 class="font-extrabold text-slate-900 text-base">Mock Test</h3>
                             <p class="text-xs text-slate-500 mt-0.5">Practice multiple-choice question sets</p>
                         </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-violet-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                     </div>
                 </div>
             `;
@@ -477,7 +613,7 @@
             document.getElementById('app-title').innerText = `${selectedClass} - Videos`;
             document.getElementById('app-subtitle').innerText = `Total Lessons: ${videoLessonsList.length}`;
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderClassHubView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl active:scale-95 border border-emerald-200/50">Back</button>
+                <button onclick="renderClassHubView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl active:scale-95 border border-slate-200/80">Back</button>
             `;
 
             let totalPages = Math.ceil(videoLessonsList.length / videosPerPage) || 1;
@@ -489,32 +625,35 @@
             let pageLessons = videoLessonsList.slice(startIndex, endIndex);
 
             let html = `
-                <div class="mb-4 text-center">
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Video Lessons List</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Tap title to play in automatic fullscreen landscape</p>
+                <div class="mb-4 text-center animate-slide-up">
+                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Video Lessons</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Tap any lesson to launch fullscreen player</p>
                 </div>
                 <div class="space-y-3 mb-6">
             `;
 
             if (pageLessons.length === 0) {
                 html += `
-                    <div class="text-center py-12 bg-white/90 rounded-3xl border border-emerald-100/80 p-6 shadow-sm">
-                        <p class="text-xs text-slate-500">No video lessons available for this class.</p>
+                    <div class="text-center py-12 bg-white/95 rounded-3xl border border-slate-200/80 p-6 shadow-xs animate-slide-up">
+                        <p class="text-xs font-medium text-slate-500">No video lessons available for this class yet.</p>
                     </div>
                 `;
             } else {
                 pageLessons.forEach((lesson, pIdx) => {
                     let actualIndex = startIndex + pIdx;
+                    let stagger = `stagger-${(pIdx % 6) + 1}`;
                     html += `
-                        <div onclick="playVideoLessonAtIndex(${actualIndex})" class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-emerald-100/80 shadow-sm active:scale-[0.98] transition-all flex items-center space-x-3 cursor-pointer group hover:border-brand-300 hover:bg-white">
-                            <div class="w-10 h-10 bg-emerald-50 text-brand-600 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors shadow-inner">
+                        <div onclick="playVideoLessonAtIndex(${actualIndex})" class="opacity-0 animate-slide-up ${stagger} bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/80 shadow-xs card-hover flex items-center space-x-3.5 cursor-pointer group hover:border-brand-300">
+                            <div class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center font-extrabold text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors shadow-inner">
                                 ${actualIndex + 1}
                             </div>
                             <div class="flex-1">
-                                <h3 class="font-bold text-slate-900 text-sm leading-snug">${lesson['Questions']}</h3>
-                                <p class="text-[10px] text-slate-400 mt-0.5 font-medium">Lesson ${actualIndex + 1} of ${videoLessonsList.length}</p>
+                                <h3 class="font-bold text-slate-900 text-sm leading-snug group-hover:text-brand-700 transition-colors">${lesson['Questions']}</h3>
+                                <p class="text-[10px] text-slate-400 mt-0.5 font-semibold">Chapter ${actualIndex + 1} of ${videoLessonsList.length}</p>
                             </div>
-                            <svg class="w-5 h-5 text-slate-400 group-hover:text-brand-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+                            <div class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-brand-50 flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-slate-400 group-hover:text-brand-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
                         </div>
                     `;
                 });
@@ -524,13 +663,13 @@
 
             if (totalPages > 1) {
                 html += `
-                    <div class="flex items-center justify-between bg-white/90 backdrop-blur-sm p-3 rounded-2xl border border-emerald-100/80 shadow-sm">
-                        <button onclick="changeVideoPage(-1)" ${videoListPage === 0 ? 'disabled class="opacity-40 cursor-not-allowed px-4 py-2 bg-slate-100 text-slate-400 font-semibold rounded-xl text-xs"' : 'class="px-4 py-2 bg-emerald-50 text-brand-700 font-semibold rounded-xl text-xs active:scale-95 transition-transform border border-emerald-200/50"'}>
-                            &larr; Back
+                    <div class="flex items-center justify-between bg-white/95 backdrop-blur-sm p-3 rounded-2xl border border-slate-200/80 shadow-xs animate-slide-up">
+                        <button onclick="changeVideoPage(-1)" ${videoListPage === 0 ? 'disabled class="opacity-40 cursor-not-allowed px-4 py-2 bg-slate-100 text-slate-400 font-bold rounded-xl text-xs"' : 'class="px-4 py-2 bg-brand-50 text-brand-700 font-bold rounded-xl text-xs active:scale-95 transition-transform border border-brand-200/60"'}>
+                            &larr; Prev
                         </button>
-                        <span class="text-xs font-bold text-slate-600">Page ${videoListPage + 1} of ${totalPages}</span>
-                        <button onclick="changeVideoPage(1)" ${videoListPage >= totalPages - 1 ? 'disabled class="opacity-40 cursor-not-allowed px-4 py-2 bg-slate-100 text-slate-400 font-semibold rounded-xl text-xs"' : 'class="px-4 py-2 bg-brand-600 text-white font-semibold rounded-xl text-xs shadow-md shadow-brand-500/25 active:scale-95 transition-transform"'}>
-                            Forward &rarr;
+                        <span class="text-xs font-extrabold text-slate-600">Page ${videoListPage + 1} of ${totalPages}</span>
+                        <button onclick="changeVideoPage(1)" ${videoListPage >= totalPages - 1 ? 'disabled class="opacity-40 cursor-not-allowed px-4 py-2 bg-slate-100 text-slate-400 font-bold rounded-xl text-xs"' : 'class="px-4 py-2 bg-brand-600 text-white font-bold rounded-xl text-xs shadow-md shadow-brand-500/25 active:scale-95 transition-transform"'}>
+                            Next &rarr;
                         </button>
                     </div>
                 `;
@@ -565,55 +704,57 @@
             let videoId = extractYouTubeID(currentLesson['Option A']);
 
             document.getElementById('app-title').innerText = `Lesson ${currentVideoIndex + 1}/${videoLessonsList.length}`;
-            document.getElementById('app-subtitle').innerText = "Playing in Landscape Mode";
+            document.getElementById('app-subtitle').innerText = "Video Lecture";
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderVideoSerialListView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl active:scale-95 border border-emerald-200/50">Lessons List</button>
+                <button onclick="renderVideoSerialListView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl active:scale-95 border border-slate-200/80">All Lessons</button>
             `;
 
             let html = `
-                <div class="mb-3 text-xs text-slate-500 flex justify-between items-center px-1">
-                    <span class="font-semibold text-brand-600">${currentLesson['Category'] || 'Video Lesson'}</span>
-                    <span class="bg-emerald-50 text-brand-700 font-bold px-2.5 py-0.5 rounded-full text-[10px] border border-emerald-200/50">Locked Controls</span>
-                </div>
+                <div class="animate-slide-up">
+                    <div class="mb-3 text-xs text-slate-500 flex justify-between items-center px-1">
+                        <span class="font-bold text-brand-600">${currentLesson['Category'] || 'Video Lecture'}</span>
+                        <span class="bg-brand-50 text-brand-700 font-extrabold px-2.5 py-0.5 rounded-full text-[10px] border border-brand-200/60">HD Stream</span>
+                    </div>
 
-                <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-emerald-100/80 shadow-sm mb-4">
-                    <h3 class="font-bold text-slate-900 text-base leading-snug">${currentLesson['Questions']}</h3>
-                </div>
+                    <div class="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/80 shadow-xs mb-4">
+                        <h3 class="font-extrabold text-slate-900 text-base leading-snug">${currentLesson['Questions']}</h3>
+                    </div>
 
-                <div id="video-fullscreen-wrapper" class="bg-black rounded-3xl overflow-hidden shadow-lg mb-4 aspect-video relative flex items-center justify-center">
-                    <div id="youtube-iframe-container" class="w-full h-full absolute inset-0 pointer-events-none"></div>
+                    <div id="video-fullscreen-wrapper" class="bg-slate-950 rounded-3xl overflow-hidden shadow-xl mb-5 aspect-video relative flex items-center justify-center ring-4 ring-slate-900/5">
+                        <div id="youtube-iframe-container" class="w-full h-full absolute inset-0 pointer-events-none"></div>
 
-                    <div class="absolute top-3 right-3 z-30">
-                        <div class="relative">
-                            <button onclick="toggleQualityDropdown()" class="bg-slate-900/80 backdrop-blur-md text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center space-x-1.5 shadow-md active:scale-95 transition-transform border border-white/10">
-                                <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
-                                <span id="quality-label">Quality</span>
-                            </button>
-                            
-                            <div id="quality-dropdown" class="hidden absolute right-0 mt-2 w-28 bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-xl border border-white/10 overflow-hidden py-1 z-40 text-xs">
-                                <button onclick="setVideoQuality('hd1080')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-medium">1080p</button>
-                                <button onclick="setVideoQuality('hd720')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-medium">720p</button>
-                                <button onclick="setVideoQuality('large')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-medium">480p</button>
-                                <button onclick="setVideoQuality('medium')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-medium">360p</button>
-                                <button onclick="setVideoQuality('default')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-medium border-t border-white/10">Auto</button>
+                        <div class="absolute top-3 right-3 z-30">
+                            <div class="relative">
+                                <button onclick="toggleQualityDropdown()" class="bg-slate-900/85 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center space-x-1.5 shadow-md active:scale-95 transition-transform border border-white/15">
+                                    <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                                    <span id="quality-label">Quality</span>
+                                </button>
+                                
+                                <div id="quality-dropdown" class="hidden absolute right-0 mt-2 w-28 bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-xl border border-white/15 overflow-hidden py-1 z-40 text-xs">
+                                    <button onclick="setVideoQuality('hd1080')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-semibold">1080p</button>
+                                    <button onclick="setVideoQuality('hd720')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-semibold">720p</button>
+                                    <button onclick="setVideoQuality('large')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-semibold">480p</button>
+                                    <button onclick="setVideoQuality('medium')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-semibold">360p</button>
+                                    <button onclick="setVideoQuality('default')" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white font-semibold border-t border-white/10">Auto</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="space-y-3">
-                    <button onclick="renderVideoSerialListView()" class="w-full bg-white/90 border border-emerald-100 text-slate-700 font-semibold py-3.5 rounded-2xl text-sm shadow-sm active:scale-[0.98] transition-transform">
-                        Close Video & Back to List
-                    </button>
-                    ${currentVideoIndex < videoLessonsList.length - 1 ? `
-                        <button onclick="playNextVideoLesson()" class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
-                            Next Lesson
+                    <div class="space-y-3">
+                        ${currentVideoIndex < videoLessonsList.length - 1 ? `
+                            <button onclick="playNextVideoLesson()" class="w-full bg-brand-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
+                                Next Lesson &rarr;
+                            </button>
+                        ` : `
+                            <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-center text-xs font-bold text-emerald-800">
+                                You have completed all lessons in this section!
+                            </div>
+                        `}
+                        <button onclick="renderVideoSerialListView()" class="w-full bg-white border border-slate-200 text-slate-700 font-bold py-3.5 rounded-2xl text-sm shadow-xs active:scale-[0.98] transition-transform">
+                            Back to Lessons List
                         </button>
-                    ` : `
-                        <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-center text-xs font-semibold text-emerald-800">
-                            You have completed all lessons in this section!
-                        </div>
-                    `}
+                    </div>
                 </div>
             `;
             document.getElementById('view-container').innerHTML = html;
@@ -692,7 +833,7 @@
             document.getElementById('app-title').innerText = `${selectedClass} - Mock Test`;
             document.getElementById('app-subtitle').innerText = "Select test set";
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderClassHubView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl active:scale-95 border border-emerald-200/50">Back</button>
+                <button onclick="renderClassHubView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl active:scale-95 border border-slate-200/80">Back</button>
             `;
 
             let setsMap = {};
@@ -708,15 +849,15 @@
             }
 
             const setThemes = [
-                { bg: 'bg-emerald-50', text: 'text-emerald-600', hoverBg: 'group-hover:bg-emerald-600', hoverBorder: 'hover:border-emerald-300', subText: 'text-emerald-600' },
-                { bg: 'bg-teal-50', text: 'text-teal-600', hoverBg: 'group-hover:bg-teal-600', hoverBorder: 'hover:border-teal-300', subText: 'text-teal-600' },
-                { bg: 'bg-cyan-50', text: 'text-cyan-600', hoverBg: 'group-hover:bg-cyan-600', hoverBorder: 'hover:border-cyan-300', subText: 'text-cyan-600' }
+                { bg: 'bg-indigo-50', text: 'text-indigo-600', hoverBg: 'group-hover:bg-indigo-600', hoverBorder: 'hover:border-indigo-300', subText: 'text-indigo-600' },
+                { bg: 'bg-violet-50', text: 'text-violet-600', hoverBg: 'group-hover:bg-violet-600', hoverBorder: 'hover:border-violet-300', subText: 'text-violet-600' },
+                { bg: 'bg-fuchsia-50', text: 'text-fuchsia-600', hoverBg: 'group-hover:bg-fuchsia-600', hoverBorder: 'hover:border-fuchsia-300', subText: 'text-fuchsia-600' }
             ];
 
             let html = `
-                <div class="mb-5 text-center">
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Available Mock Test Sets</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Select a set to begin practice</p>
+                <div class="mb-5 text-center animate-slide-up">
+                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Mock Test Sets</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Select a practice set to begin</p>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
             `;
@@ -726,16 +867,17 @@
                 let rawSetKey = setsMap[cleanNum];
                 let storageKey = `highScore_${selectedClass}_Set_${cleanNum}`;
                 let bestScore = localStorage.getItem(storageKey);
-                let badgeSub = bestScore ? `Best: ${bestScore}` : `Tap to start`;
+                let badgeSub = bestScore ? `Best Score: ${bestScore}` : `Start Practice`;
                 let theme = setThemes[index % setThemes.length];
+                let stagger = `stagger-${(index % 6) + 1}`;
 
                 html += `
-                    <div onclick="selectSet('${rawSetKey}')" class="bg-white/90 backdrop-blur-sm aspect-square rounded-3xl border border-emerald-100/80 shadow-sm active:scale-95 transition-all flex flex-col items-center justify-center p-3 cursor-pointer group ${theme.hoverBorder} hover:shadow-md hover:bg-white relative overflow-hidden">
-                        <div class="w-12 h-12 ${theme.bg} ${theme.text} rounded-2xl flex items-center justify-center font-bold text-lg mb-2 ${theme.hoverBg} group-hover:text-white transition-colors shadow-inner">
+                    <div onclick="selectSet('${rawSetKey}')" class="opacity-0 animate-slide-up ${stagger} bg-white/95 backdrop-blur-sm aspect-square rounded-3xl border border-slate-200/80 shadow-xs card-hover flex flex-col items-center justify-center p-3 cursor-pointer group ${theme.hoverBorder} relative overflow-hidden">
+                        <div class="w-12 h-12 ${theme.bg} ${theme.text} rounded-2xl flex items-center justify-center font-black text-lg mb-2.5 ${theme.hoverBg} group-hover:text-white transition-all duration-300 shadow-inner group-hover:scale-110">
                             ${cleanNum}
                         </div>
-                        <h3 class="font-bold text-slate-800 text-sm text-center tracking-tight">Set ${cleanNum}</h3>
-                        <span class="text-[10px] font-semibold ${theme.subText} mt-0.5">${badgeSub}</span>
+                        <h3 class="font-extrabold text-slate-800 text-sm text-center tracking-tight">Set ${cleanNum}</h3>
+                        <span class="text-[10px] font-bold ${theme.subText} mt-0.5">${badgeSub}</span>
                     </div>
                 `;
                 index++;
@@ -755,26 +897,29 @@
             currentView = 'nameInput';
             let displaySetNum = cleanSetNumber(selectedSet);
             document.getElementById('app-title').innerText = `Set ${displaySetNum} (${selectedClass})`;
-            document.getElementById('app-subtitle').innerText = "Enter student name";
+            document.getElementById('app-subtitle').innerText = "Candidate Details";
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderSetsView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl active:scale-95 border border-emerald-200/50">Back</button>
+                <button onclick="renderSetsView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl active:scale-95 border border-slate-200/80">Back</button>
             `;
 
             let html = `
-                <div class="bg-white/90 backdrop-blur-sm p-6 rounded-3xl border border-emerald-100/80 shadow-sm mt-4">
+                <div class="bg-white/95 backdrop-blur-sm p-6 rounded-3xl border border-slate-200/80 shadow-sm mt-4 animate-pop-in">
+                    <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
                     <div class="text-center mb-6">
-                        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Enter Your Name</h2>
-                        <p class="text-xs text-slate-500 mt-1">Please type your full name to start the mock test.</p>
+                        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Enter Your Name</h2>
+                        <p class="text-xs text-slate-500 mt-1">Your name will appear on your final score card</p>
                     </div>
 
                     <div class="space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5 tracking-wide">FULL NAME</label>
-                            <input type="text" id="student-name-input" value="${studentName}" oninput="this.value = this.value.toUpperCase(); studentName = this.value;" placeholder="ENTER YOUR FULL NAME" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 uppercase focus:outline-none focus:border-brand-500 focus:bg-white transition-colors shadow-inner" autocomplete="off">
+                            <label class="block text-[11px] font-extrabold text-slate-500 mb-1.5 tracking-wider uppercase">Student Full Name</label>
+                            <input type="text" id="student-name-input" value="${studentName}" oninput="this.value = this.value.toUpperCase(); studentName = this.value;" placeholder="TYPE YOUR FULL NAME" class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-extrabold text-slate-900 uppercase focus:outline-none focus:border-brand-600 focus:bg-white transition-all shadow-inner" autocomplete="off">
                         </div>
 
-                        <button onclick="startQuiz()" class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
-                            Start Mock Test
+                        <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-brand-600 to-violet-600 text-white font-extrabold py-4 rounded-2xl text-sm shadow-lg shadow-brand-500/30 active:scale-[0.98] transition-all">
+                            Start Mock Test &rarr;
                         </button>
                     </div>
                 </div>
@@ -857,47 +1002,52 @@
             document.getElementById('app-title').innerText = `Set ${displaySetNum} (${currentQuestionIndex + 1}/${currentQuestions.length})`;
             document.getElementById('app-subtitle').innerText = studentName;
             document.getElementById('header-action').innerHTML = `
-                <button onclick="if(confirm('Quit test?')) renderSetsView();" class="text-xs font-semibold px-3 py-1.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/50">Quit</button>
+                <button onclick="if(confirm('Quit test?')) renderSetsView();" class="text-xs font-bold px-3 py-1.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/80 active:scale-95">Quit</button>
             `;
 
             let html = `
-                <div class="mb-3 text-xs text-slate-500 flex justify-between items-center px-1">
-                    <span>Mock Test</span>
-                    <div class="flex items-center space-x-2">
-                        ${currentStreak > 1 ? `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Streak: ${currentStreak}</span>` : ''}
-                        <span class="font-semibold text-brand-600">${selectedClass}</span>
+                <div class="animate-slide-up">
+                    <div class="mb-3 text-xs text-slate-500 flex justify-between items-center px-1">
+                        <span class="font-bold text-slate-600">Progress: ${Math.round(progress)}%</span>
+                        <div class="flex items-center space-x-2">
+                            ${currentStreak > 1 ? `<span class="bg-amber-100 text-amber-800 font-extrabold px-2.5 py-0.5 rounded-full text-[10px] border border-amber-200 animate-bounce">🔥 Streak: ${currentStreak}</span>` : ''}
+                            <span class="font-bold text-brand-600">${selectedClass}</span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="w-full bg-slate-200/70 h-1.5 rounded-full mb-5 overflow-hidden shadow-inner">
-                    <div class="bg-brand-600 h-full transition-all duration-300 rounded-full" style="width: ${progress}%"></div>
-                </div>
-
-                <div class="bg-white/90 backdrop-blur-sm p-5 rounded-2xl border border-emerald-100/80 shadow-sm mb-4">
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-[11px] font-bold text-brand-600 uppercase tracking-wider">Question ${currentQuestionIndex + 1}</span>
-                        <button onclick="speakTeacherVoice('${q.questionText.replace(/'/g, "\\'")}')" class="text-xs text-brand-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/50 flex items-center space-x-1">
-                            <span>🔊 Read Question</span>
-                        </button>
+                    <div class="w-full bg-slate-200/80 h-2 rounded-full mb-5 overflow-hidden shadow-inner">
+                        <div class="bg-gradient-to-r from-brand-600 to-violet-500 h-full transition-all duration-500 ease-out rounded-full" style="width: ${progress}%"></div>
                     </div>
-                    <h3 class="font-semibold text-slate-900 text-base mt-1.5 leading-snug">${q.questionText}</h3>
-                </div>
 
-                <div class="mb-2 px-1 text-[11px] font-semibold text-slate-500">Which answer would you choose?</div>
-                <div class="space-y-3 mb-6">
+                    <div class="bg-white/95 backdrop-blur-sm p-5 rounded-3xl border border-slate-200/80 shadow-xs mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-extrabold text-brand-600 uppercase tracking-wider bg-brand-50 px-2.5 py-0.5 rounded-lg">Question ${currentQuestionIndex + 1}</span>
+                            <button onclick="speakTeacherVoice('${q.questionText.replace(/'/g, "\\'")}')" class="text-xs text-brand-700 font-bold bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-xl border border-brand-200/60 flex items-center space-x-1 active:scale-95 transition-transform">
+                                <span>🔊 Listen</span>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mt-2 leading-snug">${q.questionText}</h3>
+                    </div>
+
+                    <div class="mb-2.5 px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Select the correct option</div>
+                    <div class="space-y-3 mb-6">
             `;
 
             for (let key in q.options) {
                 let optText = q.options[key];
                 let isSelected = currentAnswer === key;
                 let btnStyle = isSelected 
-                    ? "bg-emerald-50 border-emerald-500 text-brand-900 font-medium ring-1 ring-emerald-500/30" 
-                    : "bg-white/90 border-emerald-100/80 text-slate-700 hover:bg-white";
+                    ? "bg-brand-50 border-brand-600 text-brand-950 font-bold ring-2 ring-brand-500/20" 
+                    : "bg-white/95 border-slate-200/80 text-slate-700 hover:border-brand-300";
+
+                let badgeStyle = isSelected
+                    ? "bg-brand-600 text-white"
+                    : "bg-slate-100 text-slate-600";
 
                 html += `
-                    <button onclick="handleOptionClick('${key}')" class="w-full text-left p-4 rounded-2xl border ${btnStyle} shadow-sm active:scale-[0.99] transition-all flex items-center space-x-3">
-                        <span class="w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 flex-shrink-0 shadow-inner">${key}</span>
-                        <span class="text-sm flex-1">${optText}</span>
+                    <button onclick="handleOptionClick('${key}')" class="w-full text-left p-4 rounded-2xl border-2 ${btnStyle} shadow-xs active:scale-[0.98] transition-all flex items-center space-x-3.5">
+                        <span class="w-8 h-8 rounded-xl ${badgeStyle} flex items-center justify-center text-xs font-extrabold flex-shrink-0 transition-colors">${key}</span>
+                        <span class="text-sm flex-1 leading-snug">${optText}</span>
                     </button>
                 `;
             }
@@ -906,11 +1056,12 @@
 
             html += `
                 <div class="flex space-x-3">
-                    ${currentQuestionIndex > 0 ? `<button onclick="prevQuestion()" class="flex-1 bg-white/90 border border-slate-200 text-slate-700 font-semibold py-3.5 rounded-2xl text-sm shadow-sm active:scale-[0.98] transition-transform">Prev</button>` : ''}
+                    ${currentQuestionIndex > 0 ? `<button onclick="prevQuestion()" class="flex-1 bg-white border border-slate-200 text-slate-700 font-bold py-3.5 rounded-2xl text-sm shadow-xs active:scale-[0.98] transition-transform">&larr; Prev</button>` : ''}
                     
-                    <button onclick="nextQuestion()" class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
-                        ${currentQuestionIndex === currentQuestions.length - 1 ? 'Submit & Review' : 'Next'}
+                    <button onclick="nextQuestion()" class="flex-1 bg-gradient-to-r from-brand-600 to-violet-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
+                        ${currentQuestionIndex === currentQuestions.length - 1 ? 'Submit & Review' : 'Next Question &rarr;'}
                     </button>
+                </div>
                 </div>
             `;
 
@@ -957,10 +1108,10 @@
 
         function showResults() {
             currentView = 'results';
-            document.getElementById('app-title').innerText = "Test Results & Review";
+            document.getElementById('app-title').innerText = "Test Scorecard";
             document.getElementById('app-subtitle').innerText = studentName;
             document.getElementById('header-action').innerHTML = `
-                <button onclick="renderSetsView()" class="text-xs font-semibold px-3.5 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200/50">Sets</button>
+                <button onclick="renderSetsView()" class="text-xs font-bold px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl border border-slate-200/80">Sets</button>
             `;
 
             let total = currentQuestions.length;
@@ -980,28 +1131,28 @@
             }
 
             let percentage = Math.round((score / total) * 100);
-            let badgeText = percentage === 100 ? "Master Artist" : percentage >= 80 ? "Prodigy Painter" : percentage >= 50 ? "Rising Star" : "Sketching Potential";
+            let badgeText = percentage === 100 ? "Master Artist" : percentage >= 80 ? "Prodigy Painter" : percentage >= 50 ? "Rising Star" : "Keep Practicing";
 
             speakTeacherVoice(`Great job completing the test, ${studentName}! You scored ${score} out of ${total}. Keep up the excellent work!`);
 
             let html = `
-                <div class="bg-white/90 backdrop-blur-sm p-6 rounded-3xl border border-emerald-100/80 shadow-sm text-center mb-6 relative">
-                    ${isNewBest ? '<span class="absolute top-4 right-4 bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-200/50">New Personal Best</span>' : ''}
-                    <span class="inline-block text-[11px] font-bold bg-emerald-50 text-brand-700 px-3 py-1 rounded-full mb-3 border border-emerald-200/50">${studentName}</span>
-                    <div class="w-16 h-16 bg-emerald-50 text-brand-600 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3 font-bold shadow-inner">
+                <div class="bg-white/95 backdrop-blur-sm p-6 rounded-3xl border border-slate-200/80 shadow-sm text-center mb-6 relative animate-pop-in">
+                    ${isNewBest ? '<span class="absolute top-4 right-4 bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-amber-200 animate-bounce">🏆 New Best</span>' : ''}
+                    <span class="inline-block text-[11px] font-extrabold bg-brand-50 text-brand-700 px-3.5 py-1 rounded-full mb-3 border border-brand-200/60">${studentName}</span>
+                    <div class="w-20 h-20 bg-gradient-to-tr from-brand-600 to-violet-600 text-white rounded-3xl flex items-center justify-center text-2xl mx-auto mb-3 font-black shadow-lg shadow-brand-500/30 animate-float">
                         ${percentage}%
                     </div>
-                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">${badgeText}</h2>
-                    <p class="text-xs text-slate-500 mt-1">${selectedClass} | Set ${cleanNum}</p>
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tight">${badgeText}</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-1">${selectedClass} &bull; Set ${cleanNum}</p>
 
-                    <div class="grid grid-cols-2 gap-3 mt-6 pt-6 border-t border-emerald-100/60">
-                        <div class="bg-slate-50/80 p-4 rounded-2xl border border-emerald-100/40">
-                            <span class="text-xs text-slate-400 block font-semibold uppercase tracking-wider mb-1">Total Marks</span>
+                    <div class="grid grid-cols-2 gap-3 mt-6 pt-6 border-t border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+                            <span class="text-[10px] text-slate-400 block font-extrabold uppercase tracking-wider mb-1">Total Score</span>
                             <span class="text-2xl font-black text-brand-600">${score} <span class="text-sm font-bold text-slate-400">/ ${total}</span></span>
                         </div>
-                        <div class="bg-slate-50/80 p-4 rounded-2xl border border-emerald-100/40">
-                            <span class="text-xs text-slate-400 block font-semibold uppercase tracking-wider mb-1">Max Streak</span>
-                            <span class="text-2xl font-black text-amber-500">${maxStreakAchieved}</span>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+                            <span class="text-[10px] text-slate-400 block font-extrabold uppercase tracking-wider mb-1">Max Streak</span>
+                            <span class="text-2xl font-black text-amber-500">🔥 ${maxStreakAchieved}</span>
                         </div>
                     </div>
                 </div>
@@ -1016,33 +1167,34 @@
 
             if (incorrectQuestions.length > 0) {
                 html += `
-                    <div class="mb-4">
-                        <h3 class="font-bold text-slate-900 text-base tracking-tight">Incorrect Answers Review</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Review the questions you missed below:</p>
+                    <div class="mb-4 animate-slide-up">
+                        <h3 class="font-extrabold text-slate-900 text-base tracking-tight">Review Missed Questions</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Learn from these questions before your exam:</p>
                     </div>
                     <div class="space-y-4 mb-6">
                 `;
 
-                incorrectQuestions.forEach(item => {
+                incorrectQuestions.forEach((item, i) => {
                     let { q, idx, userAns } = item;
                     let correctAnsKey = q.correctAnswer;
                     let correctAnsText = q.options[correctAnsKey];
                     let userAnsText = userAns ? q.options[userAns] : 'Not Answered';
+                    let stagger = `stagger-${(i % 6) + 1}`;
 
                     html += `
-                        <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-rose-200 bg-rose-50/20 shadow-sm">
+                        <div class="opacity-0 animate-slide-up ${stagger} bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-rose-200 shadow-xs">
                             <div class="flex items-start justify-between mb-2">
-                                <span class="text-[11px] font-bold text-slate-400">Q${idx + 1}</span>
-                                <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200/50">Incorrect</span>
+                                <span class="text-[11px] font-extrabold text-slate-400">Question ${idx + 1}</span>
+                                <span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full border border-rose-200/60">Incorrect</span>
                             </div>
-                            <h4 class="font-semibold text-slate-900 text-sm mb-3">${q.questionText}</h4>
+                            <h4 class="font-bold text-slate-900 text-sm mb-3">${q.questionText}</h4>
                             
-                            <div class="space-y-1.5 text-xs">
-                                <div class="p-2.5 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
-                                    <span class="font-semibold">Your Answer:</span> ${userAns ? userAns + ': ' + userAnsText : '<span class="italic text-slate-400">Not Answered</span>'}
+                            <div class="space-y-2 text-xs">
+                                <div class="p-3 rounded-xl bg-rose-50/70 text-rose-900 border border-rose-100">
+                                    <span class="font-bold">Your Answer:</span> ${userAns ? userAns + ': ' + userAnsText : '<span class="italic text-rose-400">Skipped</span>'}
                                 </div>
-                                <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100">
-                                    <span class="font-semibold">Correct Answer:</span> ${correctAnsKey}: ${correctAnsText}
+                                <div class="p-3 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200/70">
+                                    <span class="font-bold">Correct Answer:</span> ${correctAnsKey}: ${correctAnsText}
                                 </div>
                             </div>
                         </div>
@@ -1051,19 +1203,19 @@
                 html += `</div>`;
             } else {
                 html += `
-                    <div class="bg-emerald-50/90 border border-emerald-200 p-5 rounded-3xl text-center mb-6 shadow-sm">
-                        <h3 class="font-bold text-emerald-900 text-sm">Excellent Work!</h3>
-                        <p class="text-xs text-emerald-700 mt-1">You answered every question correctly. Great job!</p>
+                    <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-3xl text-center mb-6 shadow-xs animate-slide-up">
+                        <h3 class="font-extrabold text-emerald-900 text-sm">Flawless Performance!</h3>
+                        <p class="text-xs text-emerald-700 mt-1">You answered every single question accurately.</p>
                     </div>
                 `;
             }
 
             html += `
-                <div class="space-y-3">
-                    <button onclick="renderNameInputView()" class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
-                        Retake Test
+                <div class="space-y-3 animate-slide-up">
+                    <button onclick="renderNameInputView()" class="w-full bg-gradient-to-r from-brand-600 to-violet-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-transform">
+                        Retake This Set
                     </button>
-                    <button onclick="renderSetsView()" class="w-full bg-white/90 border border-slate-200 text-slate-700 font-semibold py-3.5 rounded-2xl text-sm shadow-sm active:scale-[0.98] transition-transform">
+                    <button onclick="renderSetsView()" class="w-full bg-white border border-slate-200 text-slate-700 font-bold py-3.5 rounded-2xl text-sm shadow-xs active:scale-[0.98] transition-transform">
                         Choose Another Set
                     </button>
                 </div>
