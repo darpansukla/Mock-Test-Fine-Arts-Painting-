@@ -60,8 +60,28 @@
         <div id="view-container"></div>
     </main>
 
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-t border-emerald-100/80 px-4 py-2 shadow-lg">
+        <div class="max-w-md mx-auto flex items-center justify-around">
+            <button id="nav-back-btn" onclick="handleBottomBackward()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-600 hover:bg-emerald-50/60 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span class="text-[10px] font-bold mt-0.5">Backward</span>
+            </button>
+
+            <button id="nav-home-btn" onclick="renderClassesView()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-brand-600 bg-emerald-50/80 hover:bg-emerald-100/70 active:scale-95 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="text-[10px] font-bold mt-0.5">Home</span>
+            </button>
+
+            <button id="nav-forward-btn" onclick="handleBottomForward()" class="flex flex-col items-center justify-center px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-600 hover:bg-emerald-50/60 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                <span class="text-[10px] font-bold mt-0.5">Forward</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- Footer -->
-    <footer class="py-4 text-center border-t border-emerald-100/40 bg-white/60 backdrop-blur-sm text-xs text-slate-400">
+    <footer class="py-4 pb-20 text-center border-t border-emerald-100/40 bg-white/60 backdrop-blur-sm text-xs text-slate-400">
         Designed & Developed by <span class="font-semibold text-slate-600">Darpan Sukla</span>
     </footer>
 
@@ -88,6 +108,89 @@
         let ytPlayer = null;
         let currentQuality = 'default';
         let hasSpokenGreeting = false;
+
+        function updateBottomNavState() {
+            const backBtn = document.getElementById('nav-back-btn');
+            const forwardBtn = document.getElementById('nav-forward-btn');
+            if (!backBtn || !forwardBtn) return;
+
+            backBtn.disabled = false;
+            forwardBtn.disabled = false;
+
+            if (currentView === 'classes') {
+                backBtn.disabled = true;
+                forwardBtn.disabled = !selectedClass;
+            } else if (currentView === 'classHub') {
+                forwardBtn.disabled = true;
+            } else if (currentView === 'videoSerialList') {
+                let totalPages = Math.ceil(videoLessonsList.length / videosPerPage) || 1;
+                if (videoListPage >= totalPages - 1 && videoLessonsList.length === 0) {
+                    forwardBtn.disabled = true;
+                }
+            } else if (currentView === 'videoPlayer') {
+                forwardBtn.disabled = currentVideoIndex >= videoLessonsList.length - 1;
+            } else if (currentView === 'sets') {
+                forwardBtn.disabled = !selectedSet;
+            } else if (currentView === 'nameInput') {
+                forwardBtn.disabled = false;
+            } else if (currentView === 'quiz') {
+                forwardBtn.disabled = false;
+            } else if (currentView === 'results') {
+                forwardBtn.disabled = true;
+            }
+        }
+
+        function handleBottomBackward() {
+            if (currentView === 'classHub') {
+                renderClassesView();
+            } else if (currentView === 'videoSerialList') {
+                if (videoListPage > 0) {
+                    changeVideoPage(-1);
+                } else {
+                    renderClassHubView();
+                }
+            } else if (currentView === 'videoPlayer') {
+                if (currentVideoIndex > 0) {
+                    currentVideoIndex--;
+                    renderVideoPlayerView();
+                } else {
+                    renderVideoSerialListView();
+                }
+            } else if (currentView === 'sets') {
+                renderClassHubView();
+            } else if (currentView === 'nameInput') {
+                renderSetsView();
+            } else if (currentView === 'quiz') {
+                if (currentQuestionIndex > 0) {
+                    prevQuestion();
+                } else {
+                    if (confirm('Quit test?')) renderSetsView();
+                }
+            } else if (currentView === 'results') {
+                renderSetsView();
+            }
+        }
+
+        function handleBottomForward() {
+            if (currentView === 'classes' && selectedClass) {
+                renderClassHubView();
+            } else if (currentView === 'videoSerialList') {
+                let totalPages = Math.ceil(videoLessonsList.length / videosPerPage) || 1;
+                if (videoListPage < totalPages - 1) {
+                    changeVideoPage(1);
+                } else if (videoLessonsList.length > 0) {
+                    playVideoLessonAtIndex(videoListPage * videosPerPage);
+                }
+            } else if (currentView === 'videoPlayer') {
+                playNextVideoLesson();
+            } else if (currentView === 'sets' && selectedSet) {
+                renderNameInputView();
+            } else if (currentView === 'nameInput') {
+                startQuiz();
+            } else if (currentView === 'quiz') {
+                nextQuestion();
+            }
+        }
 
         function parseCSV(text) {
             let lines = text.trim().split('\n');
@@ -280,6 +383,7 @@
             }
             html += `</div>`;
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         function selectClass(cls) {
@@ -325,6 +429,7 @@
                 </div>
             `;
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         function selectVideoLessonsHub() {
@@ -399,6 +504,7 @@
             }
 
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         function changeVideoPage(direction) {
@@ -480,6 +586,7 @@
             document.getElementById('view-container').innerHTML = html;
 
             loadYouTubePlayer(videoId);
+            updateBottomNavState();
         }
 
         function loadYouTubePlayer(videoId) {
@@ -602,6 +709,7 @@
             }
             html += `</div>`;
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         function selectSet(rawSetKey) {
@@ -639,6 +747,7 @@
                 </div>
             `;
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
             
             setTimeout(() => {
                 let input = document.getElementById('student-name-input');
@@ -773,6 +882,7 @@
             `;
 
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         function handleOptionClick(optKey) {
@@ -926,6 +1036,7 @@
                 </div>
             `;
             document.getElementById('view-container').innerHTML = html;
+            updateBottomNavState();
         }
 
         window.onload = function() {
