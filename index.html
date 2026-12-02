@@ -767,7 +767,7 @@
             let html = `
                 <div class="mb-4 text-center animate-slide-up">
                     <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Video Lessons</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Tap any lesson to launch fullscreen player</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Tap any lesson to watch on YouTube player</p>
                 </div>
                 <div class="space-y-3 mb-6">
             `;
@@ -828,14 +828,6 @@
             currentVideoIndex = index;
             speakTeacherVoice(`Playing lesson number ${index + 1}`);
             renderVideoPlayerView();
-
-            let playerElement = document.getElementById('video-fullscreen-wrapper');
-            if (playerElement && playerElement.requestFullscreen) {
-                playerElement.requestFullscreen().catch(() => {});
-            }
-            if (screen.orientation && typeof screen.orientation.lock === 'function') {
-                screen.orientation.lock('landscape').catch(() => {});
-            }
         }
 
         function renderVideoPlayerView() {
@@ -861,7 +853,7 @@
                     </div>
 
                     <div id="video-fullscreen-wrapper" class="bg-slate-950 rounded-3xl overflow-hidden shadow-xl mb-5 aspect-video relative flex items-center justify-center ring-4 ring-slate-900/5">
-                        <div id="youtube-iframe-container" class="w-full h-full absolute inset-0 pointer-events-none"></div>
+                        <div id="youtube-iframe-container" class="w-full h-full absolute inset-0"></div>
 
                         <div class="absolute top-3 right-3 z-30">
                             <div class="relative">
@@ -929,19 +921,15 @@
                 videoId: videoId,
                 playerVars: {
                     'autoplay': 1,
-                    'controls': 0,
-                    'disablekb': 1,
+                    'controls': 1,
+                    'disablekb': 0,
                     'fs': 1,
+                    'playsinline': 1,
                     'modestbranding': 1,
-                    'rel': 0,
-                    'iv_load_policy': 3,
-                    'showinfo': 0
+                    'rel': 0
                 },
                 events: {
-                    'onReady': function(event) { event.target.playVideo(); },
-                    'onStateChange': function(event) {
-                        if (event.data === YT.PlayerState.PAUSED) event.target.playVideo();
-                    }
+                    'onReady': function(event) { event.target.playVideo(); }
                 }
             });
         }
