@@ -179,6 +179,23 @@
         </div>
     </div>
 
+    <!-- Teacher PIN Verification Modal -->
+    <div id="teacher-pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-[2rem] max-w-xs w-full p-6 shadow-2xl border border-slate-200 text-center relative overflow-hidden animate-pop-in">
+            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner border border-amber-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Teacher Section</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Enter today's Teacher Access PIN to continue</p>
+            <input id="teacher-pin-input" type="password" inputmode="numeric" placeholder="Enter PIN" onkeyup="if(event.key === 'Enter') verifyTeacherPin()" class="w-full text-center text-lg font-extrabold tracking-widest bg-slate-50 border-2 border-slate-200 focus:border-brand-600 focus:bg-white rounded-2xl py-3 px-4 outline-none transition-all mb-2">
+            <p id="teacher-pin-error" class="hidden text-[11px] font-bold text-rose-600 mb-3">Incorrect PIN. Try again.</p>
+            <div class="flex gap-2.5 mt-3">
+                <button onclick="closeTeacherPinModal()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl text-xs active:scale-95 transition-transform">Cancel</button>
+                <button onclick="verifyTeacherPin()" class="flex-1 bg-brand-600 text-white font-bold py-3 rounded-2xl text-xs shadow-md shadow-brand-500/25 active:scale-95 transition-transform">Unlock</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Modern Glass App Bar -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 px-4 py-3 flex items-center justify-between shadow-xs">
         <div class="flex items-center space-x-3">
@@ -244,6 +261,9 @@
     <script>
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRc5oTMfGfKrBdfZOqbWIvYbhuNa0DGIQ_6ocYoj60qLYotfp8qzmjLggU9mg3NieQX9reYPYO8f64i/pub?gid=0&single=true&output=csv";
         const CACHE_KEY = "fine_arts_cached_global_data_v1";
+        const TEACHER_APP_URL = "https://darpansukla.github.io/Teaching-Application/";
+        // Direct Google Drive Download URL converted from: https://drive.google.com/file/d/1_nVrPkEw_xdlmqi5Ose5sKrI2Q_oKZyk/view?usp=sharing
+        const PREVIOUS_PAPER_PDF_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1_nVrPkEw_xdlmqi5Ose5sKrI2Q_oKZyk";
         
         // Target Examination Date: 10th January 2027, 10:00 AM IST
         const EXAM_TARGET_DATE = new Date("2027-01-10T10:00:00+05:30").getTime();
@@ -266,6 +286,55 @@
         let ytPlayer = null;
         let currentQuality = 'default';
         let hasSpokenGreeting = false;
+
+        // Teacher PIN Verification (PIN = Today's Date Number, e.g., if today is 5th -> "5")
+        function openTeacherPinModal() {
+            const modal = document.getElementById('teacher-pin-modal');
+            const input = document.getElementById('teacher-pin-input');
+            const err = document.getElementById('teacher-pin-error');
+            if (modal && input && err) {
+                input.value = '';
+                err.classList.add('hidden');
+                modal.classList.remove('hidden');
+                setTimeout(() => input.focus(), 100);
+            }
+        }
+
+        function closeTeacherPinModal() {
+            const modal = document.getElementById('teacher-pin-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function verifyTeacherPin() {
+            const input = document.getElementById('teacher-pin-input');
+            const err = document.getElementById('teacher-pin-error');
+            if (!input) return;
+
+            const enteredPin = input.value.trim();
+            const todayDatePin = String(new Date().getDate());
+
+            if (enteredPin === todayDatePin) {
+                closeTeacherPinModal();
+                window.open(TEACHER_APP_URL, '_blank', 'noopener,noreferrer');
+            } else {
+                if (err) err.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // Direct One-Click PDF Download Helper
+        function downloadPreviousPaperPDF() {
+            speakTeacherVoice("Downloading previous question paper PDF.");
+            const link = document.createElement('a');
+            link.href = PREVIOUS_PAPER_PDF_DOWNLOAD_URL;
+            link.setAttribute('download', 'Previous_Question_Paper.pdf');
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
 
         // Live Countdown Engine
         function getTimeRemaining() {
@@ -636,6 +705,42 @@
                 index++;
             }
             html += `</div>`;
+
+            // Quick Resources & Teacher Portal Sections (Open Previous Paper + PIN-Protected Teacher Section)
+            html += `
+                <div class="mt-6 space-y-3 animate-slide-up">
+                    <!-- Download Previous Paper Section (Open for All Students) -->
+                    <a href="${PREVIOUS_PAPER_PDF_DOWNLOAD_URL}" download="Previous_Question_Paper.pdf" target="_blank" rel="noopener noreferrer" onclick="speakTeacherVoice('Downloading previous question paper PDF.')" class="bg-white/95 backdrop-blur-sm p-4 rounded-3xl border border-emerald-200/80 shadow-xs card-hover flex items-center space-x-3.5 cursor-pointer group hover:border-emerald-400 block">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div class="flex-1 text-left">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-extrabold text-slate-900 text-sm">Download Previous Paper</h3>
+                                <span class="text-[9px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">PDF</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Open for all students &bull; Tap for instant download</p>
+                        </div>
+                        <svg class="w-5 h-5 text-emerald-500 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </a>
+
+                    <!-- Teacher Section (PIN Protected - Today's Date Number) -->
+                    <div onclick="openTeacherPinModal()" class="bg-white/95 backdrop-blur-sm p-4 rounded-3xl border border-amber-200/80 shadow-xs card-hover flex items-center space-x-3.5 cursor-pointer group hover:border-amber-400">
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </div>
+                        <div class="flex-1 text-left">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-extrabold text-slate-900 text-sm">Teacher Section</h3>
+                                <span class="text-[9px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">PIN Locked</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Faculty Teaching Application Portal</p>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+            `;
+
             document.getElementById('view-container').innerHTML = html;
             updateBottomNavState();
         }
@@ -710,7 +815,7 @@
             let html = `
                 <div class="mb-6 text-center animate-slide-up">
                     <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Select Section</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Explore video lectures or practice chapter tests</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Explore video lectures, practice tests, or previous papers</p>
                 </div>
 
                 <div class="space-y-4">
@@ -735,6 +840,17 @@
                         </div>
                         <svg class="w-5 h-5 text-slate-300 group-hover:text-violet-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                     </div>
+
+                    <a href="${PREVIOUS_PAPER_PDF_DOWNLOAD_URL}" download="Previous_Question_Paper.pdf" target="_blank" rel="noopener noreferrer" onclick="speakTeacherVoice('Downloading previous question paper PDF.')" class="opacity-0 animate-slide-up stagger-3 bg-white/95 backdrop-blur-sm p-5 rounded-3xl border border-emerald-200/80 shadow-xs card-hover flex items-center space-x-4 cursor-pointer group hover:border-emerald-400 block">
+                        <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center font-bold group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-inner group-hover:scale-105">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-extrabold text-slate-900 text-base">Download Previous Paper</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Open for all &bull; Direct PDF download</p>
+                        </div>
+                        <svg class="w-5 h-5 text-emerald-500 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </a>
                 </div>
             `;
             document.getElementById('view-container').innerHTML = html;
